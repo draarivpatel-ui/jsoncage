@@ -145,9 +145,9 @@ function mergeOptions(base, overrides) {
   if (typeof overrides !== 'object' || Array.isArray(overrides)) {
     invalidOptions('options must be a plain object');
   }
-  const merged = { ...base };
+  const merged = { ...base, ...overrides };
   for (const key of Object.keys(overrides)) {
-    if (overrides[key] !== undefined || !OPTION_KEYS.has(key)) merged[key] = overrides[key];
+    if (overrides[key] === undefined && OPTION_KEYS.has(key)) merged[key] = base[key];
   }
   return normalizeOptions(merged);
 }

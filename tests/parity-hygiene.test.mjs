@@ -300,5 +300,6 @@ test('an undefined per-call option keeps the instance default in both module for
     assert.throws(() => cage.parse('"aaaaaaaaaaaaaaaa"', { maxBytes: undefined }), { code: 'JSONCAGE_MAX_BYTES' });
     assert.throws(() => cage.parse('[1e20]', { rejectUnsafeIntegers: undefined }), { code: 'JSONCAGE_UNSAFE_INTEGER' });
     assert.throws(() => cage.parse('1', { unknownOption: undefined }), { code: 'JSONCAGE_INVALID_OPTIONS' });
+    assert.throws(() => cage.parse('1', JSON.parse('{"__proto__":{}}')), { code: 'JSONCAGE_INVALID_OPTIONS' });
   }
 });
