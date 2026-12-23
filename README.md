@@ -7,9 +7,6 @@ inspection, canonicalization, JSON Pointer resolution, and JSON Merge Patch.
 It implements RFC 8259 syntax with I-JSON oriented interoperability checks and
 fail-closed resource limits.
 
-The package is prepared for npm publication but this repository does not claim
-that a release has already been published.
-
 ## Why `JSON.parse()` is not enough
 
 `JSON.parse()` is a correct general-purpose parser for trusted input, but it is
@@ -73,6 +70,12 @@ below.
 
 ## Install and module formats
 
+```sh
+npm install jsoncage
+```
+
+Node 18 or newer.
+
 The source of truth is ESM in `src/index.mjs`. The generated CommonJS build is
 `dist/index.cjs`, and hand-authored types are in `types/index.d.ts`. Both module
 formats are exported by `package.json` and have parity tests.
@@ -92,9 +95,6 @@ const {
   canonicalizeJson
 } = require('jsoncage');
 ```
-
-For local development before publication, use a relative or file-based module
-specifier rather than the package name shown above.
 
 ## Quick start
 
@@ -149,7 +149,7 @@ const report = cage.inspect('{"id":9007199254740993}');
 
 Methods are `parse`, `parseBytes`, `inspect`, `resolvePointer`,
 `applyMergePatch`, `canonicalize`, and `stringify`. Per-call options override
-instance defaults.
+instance defaults. An option set to `undefined` keeps the instance default.
 
 ### `inspectJsonPayload(input, options?)`
 
@@ -251,6 +251,9 @@ properties or converting `undefined`, `NaN`, or `Infinity` to JSON values.
 Cycles, lone surrogates, accessors, class instances, non-enumerable or
 symbol-keyed data, extra array properties, excess depth, excess node count,
 excess string length, excess output bytes, and non-finite numbers fail closed.
+`protoPolicy` and `rejectNulKeys` apply to parsing and merging. The serializers
+write such keys as they are, so parse the text with the same policy when it
+comes from outside.
 
 ## Options
 
@@ -357,15 +360,16 @@ boundary.
 ## Development
 
 ```sh
+npm ci
 npm test
 node scripts/build-cjs.mjs --check
 node scripts/cli-smoke.mjs
 npm pack --dry-run
 ```
 
-The project has zero runtime dependencies and zero development dependencies.
-Tests use only the Node.js built-in test runner. The checked-in suite currently
-passes 939 tests.
+The project has zero runtime dependencies. fast-check is the only development
+dependency and is used by the fuzz tests. `npm test` runs 944 tests, 4 of them
+fuzz tests, with the Node.js built-in test runner.
 
 ## License
 
