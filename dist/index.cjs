@@ -145,7 +145,11 @@ function mergeOptions(base, overrides) {
   if (typeof overrides !== 'object' || Array.isArray(overrides)) {
     invalidOptions('options must be a plain object');
   }
-  return normalizeOptions({ ...base, ...overrides });
+  const merged = { ...base, ...overrides };
+  for (const key of Object.keys(overrides)) {
+    if (overrides[key] === undefined && OPTION_KEYS.has(key)) merged[key] = base[key];
+  }
+  return normalizeOptions(merged);
 }
 
 function isHighSurrogate(unit) {
