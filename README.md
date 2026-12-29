@@ -368,8 +368,8 @@ npm pack --dry-run
 ```
 
 The project has zero runtime dependencies. fast-check is the only development
-dependency and is used by the fuzz tests. `npm test` runs 944 tests, 4 of them
-fuzz tests, with the Node.js built-in test runner.
+dependency and is used by the fuzz tests. `npm test` runs every test with the
+Node.js built-in test runner.
 
 ## License
 

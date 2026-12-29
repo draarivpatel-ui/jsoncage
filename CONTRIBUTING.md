@@ -4,7 +4,8 @@ Thank you for helping improve `jsoncage`.
 
 ## Ground rules
 
-- Preserve zero runtime dependencies and zero development dependencies.
+- Preserve zero runtime dependencies. `fast-check` (fuzz tests) is the only
+  development dependency.
 - Keep Node.js 18 compatibility.
 - Keep strict fail-closed defaults. Compatibility behavior must be explicit
   opt-in and documented.
@@ -22,6 +23,7 @@ Thank you for helping improve `jsoncage`.
 Before opening a pull request, run:
 
 ```sh
+npm ci
 npm test
 node scripts/build-cjs.mjs --check
 node scripts/cli-smoke.mjs
