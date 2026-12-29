@@ -221,6 +221,39 @@ test('canonicalize stdin sorts object keys', () => {
   assert.equal(result.stdout, '{"a":2,"b":1}\n');
 });
 
+test('canonicalize --max-output-bytes limits the compact result, excluding the newline', () => {
+  const exact = run(['canonicalize', '-', '--max-output-bytes', '7'], '{ "a": 1 }');
+  assert.equal(exact.status, 0);
+  assert.equal(exact.stdout, '{"a":1}\n');
+
+  const over = run(['canonicalize', '-', '--max-output-bytes', '6'], '{"a":1}');
+  assert.equal(over.status, 1);
+  assert.equal(over.stdout, '');
+  assert.match(over.stderr, /JSONCAGE_MAX_BYTES/);
+});
+
+test('canonicalize --max-output-bytes=N counts UTF-8 bytes', () => {
+  const exact = run(['canonicalize', '-', '--max-output-bytes=4'], '"é"');
+  assert.equal(exact.status, 0);
+  assert.equal(exact.stdout, '"é"\n');
+
+  const over = run(['canonicalize', '-', '--max-output-bytes=3'], '"é"');
+  assert.equal(over.status, 1);
+  assert.match(over.stderr, /JSONCAGE_MAX_BYTES/);
+});
+
+test('canonicalize rejects a missing or invalid output limit as a usage error', () => {
+  assert.equal(run(['canonicalize', '-', '--max-output-bytes'], '{}').status, 2);
+  for (const value of ['', '0', '1.5', '-1', 'abc', '4294967296']) {
+    assert.equal(run(['canonicalize', '-', '--max-output-bytes=' + value], '{}').status, 2, value);
+  }
+});
+
+test('check rejects both forms of --max-output-bytes', () => {
+  assert.equal(run(['check', '-', '--max-output-bytes', '7'], '{}').status, 2);
+  assert.equal(run(['check', '-', '--max-output-bytes=7'], '{}').status, 2);
+});
+
 test('canonicalize regular file sorts nested keys', () => {
   const file = fixture('canonical.json', '{"z":{"y":1,"x":2},"a":3}');
   const result = run(['canonicalize', file]);

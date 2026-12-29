@@ -316,8 +316,14 @@ never includes the full payload in the error object.
 
 ```text
 jsoncage check <file-or-dash> [--max-bytes N] [--max-depth N] [--strict-integers] [--json]
-jsoncage canonicalize <file-or-dash> [--strict-integers]
+jsoncage canonicalize <file-or-dash> [--max-output-bytes N] [--strict-integers]
 ```
+
+For `canonicalize`, `--max-output-bytes N` or `--max-output-bytes=N` limits the
+canonical JSON to N UTF-8 bytes, excluding the trailing newline. The default
+is 1048576 bytes. N must be an integer from 1 to 4294967295. The input limit
+is independent. If the output exceeds the cap, the CLI exits with code 1
+and reports `JSONCAGE_MAX_BYTES`.
 
 Use `-` to read standard input. File inputs must be regular files. Directories,
 devices, FIFOs, and symbolic links are rejected before reading. Error output
