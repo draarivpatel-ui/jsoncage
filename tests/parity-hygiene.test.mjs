@@ -109,7 +109,7 @@ const packageJson = JSON.parse(readFileSync(path.join(root, 'package.json'), 'ut
 
 test('package metadata has required name version and license', () => {
   assert.equal(packageJson.name, 'jsoncage');
-  assert.equal(packageJson.version, '1.0.2');
+  assert.equal(packageJson.version, '1.1.0');
   assert.equal(packageJson.license, 'MIT');
 });
 

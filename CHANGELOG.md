@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.0.2 (2026-12-30)
+## 1.1.0 (2026-12-30)
+
+### Added
+
+- `jsoncage canonicalize --max-output-bytes N` limits the size of the canonical JSON. Contributed by [@Bynlk](https://github.com/Bynlk) in [#13](https://github.com/draarivpatel-ui/jsoncage/pull/13).
 
 ### Fixed
 
