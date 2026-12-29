@@ -109,7 +109,7 @@ const packageJson = JSON.parse(readFileSync(path.join(root, 'package.json'), 'ut
 
 test('package metadata has required name version and license', () => {
   assert.equal(packageJson.name, 'jsoncage');
-  assert.equal(packageJson.version, '1.0.0');
+  assert.equal(packageJson.version, '1.0.2');
   assert.equal(packageJson.license, 'MIT');
 });
 
@@ -130,8 +130,11 @@ test('package repository homepage and bugs metadata match public repository slug
 
 test('package export map points to types ESM and generated CommonJS', () => {
   assert.equal(packageJson.exports['.'].types, './types/index.d.ts');
-  assert.equal(packageJson.exports['.'].import, './src/index.mjs');
-  assert.equal(packageJson.exports['.'].require, './dist/index.cjs');
+  assert.equal(packageJson.exports['.'].import.types, './types/index.d.ts');
+  assert.equal(packageJson.exports['.'].import.default, './src/index.mjs');
+  assert.equal(packageJson.exports['.'].require.types, './types/index.d.cts');
+  assert.equal(packageJson.exports['.'].require.default, './dist/index.cjs');
+  assert.equal(packageJson.exports['.'].default, './src/index.mjs');
   assert.equal(packageJson.main, './dist/index.cjs');
   assert.equal(packageJson.module, './src/index.mjs');
   assert.equal(packageJson.types, './types/index.d.ts');

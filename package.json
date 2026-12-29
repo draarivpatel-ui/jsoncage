@@ -1,6 +1,6 @@
 {
   "name": "jsoncage",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Zero-dependency strict RFC 8259 and I-JSON security parser with duplicate-key, prototype-pollution, and JSON denial-of-service defenses",
   "repository": {
     "type": "git",
@@ -16,9 +16,16 @@
   "types": "./types/index.d.ts",
   "exports": {
     ".": {
+      "import": {
+        "types": "./types/index.d.ts",
+        "default": "./src/index.mjs"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
       "types": "./types/index.d.ts",
-      "import": "./src/index.mjs",
-      "require": "./dist/index.cjs"
+      "default": "./src/index.mjs"
     },
     "./package.json": "./package.json"
   },

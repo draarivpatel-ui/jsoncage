@@ -5,6 +5,7 @@ LICENSE text eol=lf
 *.cjs text eol=lf
 *.js text eol=lf
 *.ts text eol=lf
+*.cts text eol=lf
 *.json text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
