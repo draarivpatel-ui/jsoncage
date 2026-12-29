@@ -1,6 +1,6 @@
 {
   "name": "jsoncage",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Zero-dependency strict RFC 8259 and I-JSON security parser with duplicate-key, prototype-pollution, and JSON denial-of-service defenses",
   "repository": {
     "type": "git",
