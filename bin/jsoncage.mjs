@@ -13,7 +13,7 @@ function usage() {
   return [
     'Usage:',
     '  jsoncage check <file-or-dash> [--max-bytes N] [--max-depth N] [--strict-integers] [--json]',
-    '  jsoncage canonicalize <file-or-dash> [--strict-integers]',
+    '  jsoncage canonicalize <file-or-dash> [--max-output-bytes N] [--strict-integers]',
     '',
     'Exit codes: 0 safe, 1 unsafe JSON findings, 2 usage or I/O error.'
   ].join('\n');
@@ -80,6 +80,12 @@ function parseArguments(argv) {
       json = true;
     } else if (argument === '--strict-integers') {
       options.rejectUnsafeIntegers = true;
+    } else if (argument === '--max-output-bytes' || argument.startsWith('--max-output-bytes=')) {
+      if (command !== 'canonicalize') throw new CliIoError('--max-output-bytes is only valid with canonicalize');
+      const value = argument === '--max-output-bytes' ? argv[++index] : argument.slice('--max-output-bytes='.length);
+      if (value === undefined) throw new CliIoError('--max-output-bytes requires a value');
+      options.maxOutputBytes = parsePositiveInteger(value, '--max-output-bytes');
+      if (options.maxOutputBytes === 0) throw new CliIoError('--max-output-bytes must be at least 1');
     } else if (argument === '--max-bytes' || argument === '--max-depth') {
       if (command !== 'check') throw new CliIoError(argument + ' is only valid with check');
       if (index + 1 >= argv.length) throw new CliIoError(argument + ' requires a value');
