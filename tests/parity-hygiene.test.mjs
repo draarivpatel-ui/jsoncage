@@ -235,6 +235,32 @@ test('type declarations expose every runtime export', () => {
   assert.match(types, /export default jsoncage/);
 });
 
+function readmeColumn(heading) {
+  const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  const section = readme.split(/^## /m).find((part) => part.split(/\r?\n/, 1)[0] === heading);
+  assert.ok(section, 'Missing README section: ' + heading);
+  return Array.from(section.matchAll(/^\|\s*`([^`\r\n]+)`\s*\|/gm), (match) => match[1]).sort();
+}
+
+test('type declarations list exactly the runtime options', () => {
+  const options = Object.keys(esm.createJsonCage().options).sort();
+  for (const file of ['types/index.d.ts', 'types/index.d.cts']) {
+    const types = readFileSync(path.join(root, file), 'utf8');
+    const body = /^export interface JsonCageOptions\s*\{([\s\S]*?)^\}/m.exec(types);
+    assert.ok(body, 'Missing JsonCageOptions in ' + file);
+    const names = Array.from(body[1].matchAll(/^\s*(\w+)\??\s*:/gm), (match) => match[1]);
+    assert.deepEqual(names.sort(), options, file);
+  }
+});
+
+test('README option table matches the runtime options', () => {
+  assert.deepEqual(readmeColumn('Options'), Object.keys(esm.createJsonCage().options).sort());
+});
+
+test('README code table matches the runtime error codes', () => {
+  assert.deepEqual(readmeColumn('Finding and error codes'), Object.values(esm.JSONCAGE_ERROR_CODES).sort());
+});
+
 function walk(directory) {
   const output = [];
   for (const entry of readdirSync(directory)) {
