@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync, statSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,16 +9,19 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'bin', 'jsoncage.mjs');
 const scratch = mkdtempSync(path.join(tmpdir(), 'jsoncage-cli-test-'));
+const packageVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+
 
 test.after(() => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
-function run(args, input) {
+function run(args, input, cwd) {
   return spawnSync(process.execPath, [cli, ...args], {
     input,
     encoding: 'utf8',
-    timeout: 10000
+    timeout: 10000,
+    cwd
   });
 }
 
@@ -32,6 +35,31 @@ test('help exits zero and prints usage', () => {
   const result = run(['--help']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /jsoncage check/);
+});
+
+
+for (const flag of ['--version', '-v']) {
+  test('CLI ' + flag + ' exits zero and prints the package version', () => {
+    const result = run([flag]);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assert.equal(result.stdout.trim(), 'jsoncage ' + packageVersion);
+  });
+}
+
+
+test('a file named -v is checked as a file after the check command', () => {
+  fixture('-v', '{"file":true}');
+  const result = run(['check', '-v'], undefined, scratch);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^SAFE /);
+});
+
+test('-v after a JSON file is an unknown argument and the file is not skipped', () => {
+  const file = fixture('dup.json', '{"a":1,"a":2}');
+  const result = run(['check', file, '-v']);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /unknown argument|unknown option/);
 });
 
 test('no arguments exits 2 with usage', () => {
