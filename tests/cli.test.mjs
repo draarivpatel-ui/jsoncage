@@ -46,6 +46,21 @@ for (const flag of ['--version', '-v']) {
   });
 }
 
+
+test('a file named -v is checked as a file after the check command', () => {
+  fixture('-v', '{"file":true}');
+  const result = run(['check', '-v'], undefined, scratch);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^SAFE /);
+});
+
+test('-v after a JSON file is an unknown argument and the file is not skipped', () => {
+  const file = fixture('dup.json', '{"a":1,"a":2}');
+  const result = run(['check', file, '-v']);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /unknown argument|unknown option/);
+});
+
 test('no arguments exits 2 with usage', () => {
   const result = run([]);
   assert.equal(result.status, 2);

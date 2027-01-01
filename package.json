@@ -39,6 +39,7 @@
     "bin",
     "docs",
     "README.md",
+    "CHANGELOG.md",
     "SECURITY.md",
     "CONTRIBUTING.md",
     "LICENSE"

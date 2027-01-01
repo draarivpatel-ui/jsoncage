@@ -70,7 +70,7 @@ function parseArguments(argv) {
   if (argv.includes('--help') || argv.includes('-h')) {
     return { help: true };
   }
-  if (argv.includes('--version') || argv.includes('-v')) {
+  if (argv[0] === '--version' || argv[0] === '-v') {
     return { version: true };
   }
   if (argv.length === 0) throw new CliIoError('missing command');
