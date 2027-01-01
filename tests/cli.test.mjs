@@ -16,11 +16,12 @@ test.after(() => {
   rmSync(scratch, { recursive: true, force: true });
 });
 
-function run(args, input) {
+function run(args, input, cwd) {
   return spawnSync(process.execPath, [cli, ...args], {
     input,
     encoding: 'utf8',
-    timeout: 10000
+    timeout: 10000,
+    cwd
   });
 }
 
