@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+
 import {
   JSONCAGE_ERROR_CODES,
   JsonCageError,
@@ -9,11 +10,17 @@ import {
   canonicalizeJson
 } from '../src/index.mjs';
 
+const packageVersion = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
 function usage() {
   return [
     'Usage:',
     '  jsoncage check <file-or-dash> [--max-bytes N] [--max-depth N] [--strict-integers] [--json]',
     '  jsoncage canonicalize <file-or-dash> [--max-output-bytes N] [--strict-integers]',
+    '  jsoncage --version',
+    '',
+    '  -h, --help       Show this help',
+    '  -v, --version    Print the version',
     '',
     'Exit codes: 0 safe, 1 unsafe JSON findings, 2 usage or I/O error.'
   ].join('\n');
@@ -62,6 +69,9 @@ function parsePositiveInteger(value, flag) {
 function parseArguments(argv) {
   if (argv.includes('--help') || argv.includes('-h')) {
     return { help: true };
+  }
+  if (argv.includes('--version') || argv.includes('-v')) {
+    return { version: true };
   }
   if (argv.length === 0) throw new CliIoError('missing command');
   const command = argv[0];
@@ -232,6 +242,10 @@ function main() {
   }
   if (parsed.help) {
     process.stdout.write(usage() + '\n');
+    return 0;
+  }
+  if (parsed.version) {
+    process.stdout.write('jsoncage ' + packageVersion + '\n');
     return 0;
   }
 

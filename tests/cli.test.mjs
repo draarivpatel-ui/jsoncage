@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync, statSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'bin', 'jsoncage.mjs');
 const scratch = mkdtempSync(path.join(tmpdir(), 'jsoncage-cli-test-'));
+const packageVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+
 
 test.after(() => {
   rmSync(scratch, { recursive: true, force: true });
@@ -33,6 +35,16 @@ test('help exits zero and prints usage', () => {
   assert.equal(result.status, 0);
   assert.match(result.stdout, /jsoncage check/);
 });
+
+
+for (const flag of ['--version', '-v']) {
+  test('CLI ' + flag + ' exits zero and prints the package version', () => {
+    const result = run([flag]);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, '');
+    assert.equal(result.stdout.trim(), 'jsoncage ' + packageVersion);
+  });
+}
 
 test('no arguments exits 2 with usage', () => {
   const result = run([]);
